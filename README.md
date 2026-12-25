@@ -90,7 +90,7 @@ git clone https://github.com/Robiul-Coder007/Job-03-Clinic-REST-API-and-Online-D
 ```
 
 ```bash
-cd green-life-clinic-api
+cd Job-03-Clinic-REST-API-and-Online-Deployment
 ```
 
 ### 2. Create a virtual environment
@@ -142,7 +142,15 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-### 7. Run the development server
+### 7. Load Sample Data
+
+To load sample departments and doctors:
+
+```bash
+python manage.py loaddata sample.json
+```
+
+### 8. Run the development server
 
 ```bash
 python manage.py runserver
