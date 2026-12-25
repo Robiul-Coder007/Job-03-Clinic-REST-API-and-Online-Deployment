@@ -55,6 +55,8 @@ A Django REST Framework-based Clinic Management API for managing departments, do
 Job_3_Robiul_1/
 │
 ├── clinic/
+│   ├── fixtures/
+│   │   └── sample.json
 │   ├── migrations/
 │   ├── admin.py
 │   ├── authentication.py
@@ -86,11 +88,8 @@ Job_3_Robiul_1/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Robiul-Coder007/Job-03-Clinic-REST-API-and-Online-Deployment.git .
-```
-
-```bash
-cd green-life-clinic-api
+git clone https://github.com/Robiul-Coder007/Job-03-Clinic-REST-API-and-Online-Deployment.git green-life-clinic-api
+cd Job-03-Clinic-REST-API-and-Online-Deployment
 ```
 
 ### 2. Create a virtual environment
