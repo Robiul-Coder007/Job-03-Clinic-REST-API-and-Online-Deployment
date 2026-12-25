@@ -148,6 +148,7 @@ To load sample departments and doctors:
 
 ```bash
 python manage.py loaddata sample.json
+```
 
 ### 8. Run the development server
 
