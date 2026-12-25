@@ -142,6 +142,13 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
+### Load Sample Data
+
+To load sample departments and doctors:
+
+```bash
+python manage.py loaddata sample.json
+
 ### 7. Run the development server
 
 ```bash
