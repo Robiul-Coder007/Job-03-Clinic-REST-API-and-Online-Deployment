@@ -1,0 +1,406 @@
+Step 13 Online Deployment Green Life Clinic REST API
+এই ধাপে আমরা আপনার Job_3_Robiul_1 Django Project-টি GitHub থেকে একটি Hosting Server-এ Deploy করব, যাতে অন্যরাও Internet-এর মাধ্যমে Website ও API ব্যবহার করতে পারে।
+
+আমরা Render ব্যবহার করে Deployment দেখব। এটি GitHub Repository থেকে Django Application Deploy এবং PostgreSQL Database যুক্ত করার সুবিধা দেয়।
+
+আমাদের লক্ষ্য
+- Live Website httpsyour-app-name.onrender.com
+- Live Admin httpsyour-app-name.onrender.comadmin
+- Live API httpsyour-app-name.onrender.comapi
+উপরের URL-গুলো উদাহরণ; Render-এ আপনার নির্বাচিত Service Name অনুযায়ী প্রকৃত URL তৈরি হবে।
+Step 13-এর কাজের তালিকা
+1. Production Configuration প্রস্তুত করা।
+2. PostgreSQL Database তৈরি করা।
+3. Render-এ GitHub Repository Connect করা।
+4. Environment Variables সেট করা।
+5. Build ও Start Command দেওয়া।
+6. Deployment যাচাই করা।
+7. Live API ও Email Testing করা।
+১. PostgreSQL-এর জন্য Package Install
+আগের Step 12-তে requirements.txt-এ শুধু Django ও DRF ছিল। Production-এ PostgreSQL ব্যবহার করতে আরও দুটি Package লাগবে।
+
+Project-এর Virtual Environment চালু করে Terminal-এ লিখুন
+pip install dj-database-url psycopg2-binary
+pip install gunicorn whitenoise
+
+
+এবার requirements.txt আপডেট করুন
+
+Django=5.2,5.3
+djangorestframework=3.16,3.17
+dj-database-url=2.2,3.0
+psycopg2-binary=2.9,3.0
+
+
+
+requirements-deploy.txt
+
+-r requirements.txt
+
+gunicorn
+whitenoise
+
+
+
+Render-এর Django Deployment Guide-এ PostgreSQL-এর জন্য dj-database-url, psycopg2 এবং Static Files-এর জন্য WhiteNoise ব্যবহারের নির্দেশনা রয়েছে। 
+Render Docs
+
+২. settings.py-তে Database Configuration
+আপনার Job_3_Robiul_1settings.py ফাইল খুলুন।
+
+ফাইলের শুরুতে যোগ করুন
+import os
+import dj_database_url
+
+
+পুরোনো DATABASES Configuration পরিবর্তন করে নিচের কোড দিন
+
+# Database Configuration
+
+DATABASE_URL = os.environ.get('DATABASE_URL')
+
+if DATABASE_URL
+    DATABASES = {
+        'default' dj_database_url.config(
+            conn_max_age=600,
+            ssl_require=not DEBUG
+        )
+    }
+else
+    DATABASES = {
+        'default' {
+            'ENGINE' 'django.db.backends.sqlite3',
+            'NAME' BASE_DIR  'db.sqlite3',
+        }
+    }
+
+
+
+এতে Development-এ SQLite এবং Render-এ PostgreSQL ব্যবহার হবে।
+
+গুরুত্বপূর্ণ DEBUG ভেরিয়েবলটি এই Database Configuration-এর আগে সংজ্ঞায়িত থাকতে হবে।
+৩. Production Security Configuration
+settings.py-তে নিচের Configuration-গুলো নিশ্চিত করুন
+
+# Security Configuration
+
+SECRET_KEY = os.environ.get('SECRET_KEY')
+
+if not SECRET_KEY
+    if DEBUG
+        SECRET_KEY = 'django-insecure-local-development-key'
+    else
+        raise ValueError(
+            'SECRET_KEY environment variable is required.'
+        )
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        'ALLOWED_HOSTS',
+        '127.0.0.1,localhost'
+    ).split(',')
+    if host.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        ''
+    ).split(',')
+    if origin.strip()
+]
+
+# Render HTTPS Proxy
+SECURE_PROXY_SSL_HEADER = (
+    'HTTP_X_FORWARDED_PROTO',
+    'https'
+)
+
+if not DEBUG
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+
+
+Render-এ ALLOWED_HOSTS ও CSRF_TRUSTED_ORIGINS Environment Variables দিয়ে সেট করব।
+৪. Static Files Configuration
+settings.py-তে Middleware-এর মধ্যে WhiteNoise রাখুন
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+
+Static Files Configuration
+STATIC_URL = 'static'
+STATIC_ROOT = BASE_DIR  'staticfiles'
+
+
+আগের STORAGES Configuration থাকলে সেটি রাখুন
+STORAGES = {
+    'default' {
+        'BACKEND' 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles' {
+        'BACKEND' (
+            'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        ),
+    },
+}
+
+
+৫. Email Configuration
+আপনার Project-এ Patient Registration-এর সময় Activation Email এবং Appointment ApprovedRejected হলে Notification Email পাঠানো হয়। Production-এ Console Email Backend ব্যবহার করা যাবে না।
+
+settings.py-তে
+
+if DEBUG
+    EMAIL_BACKEND = (
+        'django.core.mail.backends.console.EmailBackend'
+    )
+else
+    EMAIL_BACKEND = (
+        'django.core.mail.backends.smtp.EmailBackend'
+    )
+
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = True
+
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL',
+    EMAIL_HOST_USER
+)
+
+
+
+Render Dashboard-এ আপনার Email Provider-এর SMTP Credentials দিতে হবে। Gmail ব্যবহার করলে সাধারণ Account Password নয়, উপযুক্ত App Password ব্যবহার করুন এবং সেটি Secret হিসেবে রাখুন।
+
+আরেকটি বিষয় Registration View-এ Activation URL তৈরি করার সময় Render-এর HTTPS Domain ঠিকভাবে ব্যবহার হচ্ছে কি না পরীক্ষা করবেন। SECURE_PROXY_SSL_HEADER সেটি ঠিক রাখতে সাহায্য করবে।
+৬. build.sh আপডেট
+আগের build.sh ফাইলটি নিচের মতো রাখুন
+
+#!usrbinenv bash
+
+set -o errexit
+
+pip install -r requirements-deploy.txt
+
+python manage.py collectstatic --noinput
+
+python manage.py migrate
+
+
+
+এটি Deployment-এর সময় Package Install, Static File Collection ও Database Migration চালাবে।
+
+Windows-এ Git Bash দিয়ে ফাইল তৈরি করলে Line Ending LF রাখবেন। Render-এর Build Command হবে
+bash build.sh
+
+
+Render-এর Build Command ও Start Command Service Settings থেকে নির্ধারণ করা যায়। 
+Render Docs+1
+
+৭. GitHub-এ পরিবর্তনগুলো Push করুন
+নতুন Package ও Configuration GitHub-এ Upload করতে হবে।
+git add .
+git commit -m Prepare project for Render deployment
+git push origin main
+
+
+Push করার আগে নিশ্চিত করুন .env, env এবং db.sqlite3 GitHub-এ যাচ্ছে না।
+৮. Render PostgreSQL Database তৈরি
+
+
+Render Dashboard
+Open Render Dashboardআপনার GitHub Account দিয়ে Login করুন।
+
+
+1. Dashboard থেকে New → PostgreSQL নির্বাচন করুন।
+2. Database Name দিন
+green-life-clinic-db
+
+
+3. Region নির্বাচন করুন। Web Service-এর Region-এর সঙ্গে Database-এর Region একই রাখুন।
+4. Plan নির্বাচন করুন। Free Plan থাকলে সেটি ব্যবহার করতে পারেন; না থাকলে আপনার প্রয়োজন অনুযায়ী Available Plan নির্বাচন করুন।
+5. Database তৈরি করুন।
+6. Database-এর Details থেকে Internal Database URL Copy করুন।
+linkedin.com
+
+
+এই URL কাউকে প্রকাশ করবেন না। এটি আপনার Database-এর গোপন Connection Credential।
+৯. Render-এ Web Service তৈরি
+ucsb-cs156.github.io
+
+
+1. Render Dashboard-এ ফিরে যান।
+
+2. New → Web Service নির্বাচন করুন।
+
+3. আপনার GitHub Account Connect করুন।
+
+4. green-life-clinic-api Repository নির্বাচন করুন।
+
+5. নিচের Configuration দিন
+Setting	Value
+Name	green-life-clinic-api
+Language	Python 3
+Branch	main
+Root Directory	ফাঁকা রাখুন
+Build Command	bash build.sh
+Start Command	gunicorn Job_3_Robiul_1.wsgiapplication
+Start Command-এ আপনার Project Package Name অবশ্যই Job_3_Robiul_1 হতে হবে।
+
+Render-এর Python Web Service-এ Gunicorn দিয়ে Django WSGI Application চালানো যায়। 
+Render Docs+1
+
+১০. Environment Variables সেট করুন
+Web Service-এর Environment Section-এ গিয়ে নিচের Variable-গুলো যোগ করুন।
+Key	Value
+SECRET_KEY	Generate করা Secure Secret
+DEBUG	False
+ALLOWED_HOSTS	green-life-clinic-api.onrender.com
+DATABASE_URL	PostgreSQL Internal Database URL
+CSRF_TRUSTED_ORIGINS	httpsgreen-life-clinic-api.onrender.com
+RETURN_ACTIVATION_TOKEN	False
+EMAIL_HOST	আপনার SMTP Host
+EMAIL_PORT	587
+EMAIL_HOST_USER	আপনার SMTP Email
+EMAIL_HOST_PASSWORD	SMTP App Password
+DEFAULT_FROM_EMAIL	আপনার Sender Email
+turbostarter.dev
+
+
+DATABASE_URL-এর Value PostgreSQL Database-এর Internal URL থেকে Copy করবেন। উপরের Domain শুধু উদাহরণ; আপনার Service Name আলাদা হলে Domain-ও আলাদা হবে।
+
+SECRET_KEY নিজে বানিয়ে এখানে প্রকাশ করবেন না। Render-এর Environment Section-এ Generate করার সুবিধা থাকলে সেটি ব্যবহার করুন।
+
+Render-এর Environment Variables Dashboard-এ সংরক্ষণ করা যায়; .env ফাইল GitHub-এ আপলোড করার প্রয়োজন নেই। 
+Render Docs+1
+
+১১. Deploy করুন
+সব Configuration ঠিক থাকলে Deploy Web Service ক্লিক করুন।
+medium.com
+
+
+Deployment-এর সময় Render
+1. GitHub থেকে Code সংগ্রহ করবে।
+2. Python Dependencies Install করবে।
+3. Static Files Collect করবে।
+4. PostgreSQL Database-এ Migration চালাবে।
+5. Gunicorn দিয়ে Django Application চালু করবে।
+Deploy সফল হলে Service-এর Dashboard-এ Live URL দেখতে পাবেন।
+১২. Production Admin Account তৈরি
+Deployment সফল হলে Render Dashboard-এ আপনার Web Service খুলুন।
+1. Shell অপশন পাওয়া গেলে সেটি খুলুন।
+2. নিচের Command চালান
+python manage.py createsuperuser
+
+
+3. Username, Email ও Password দিন।
+
+এবার Admin Dashboard
+httpsgreen-life-clinic-api.onrender.comadmin
+
+
+এখানে আপনার নিজের Live Domain ব্যবহার করবেন।
+
+Render-এর Django Guide-এ Deployment-এর পরে Shell থেকে createsuperuser চালানোর পদ্ধতি দেখানো হয়েছে। 
+Render Docs
+
+১৩. Live Website ও API Testing
+এখন Browser-এ নিচের URL-গুলো খুলে পরীক্ষা করুন।
+Live URL Testing Checklist
+Home  API Tester
+
+httpsYOUR-DOMAIN.onrender.com
+
+
+Admin Dashboard
+
+httpsYOUR-DOMAIN.onrender.comadmin
+
+
+Department API
+
+httpsYOUR-DOMAIN.onrender.comapidepartments
+
+
+Doctor API
+
+httpsYOUR-DOMAIN.onrender.comapidoctors
+
+
+Appointment API
+
+httpsYOUR-DOMAIN.onrender.comapiappointments
+
+
+
+YOUR-DOMAIN-এর জায়গায় Render থেকে পাওয়া আসল Domain বসাবেন।
+Live API Testing-এর ধাপ
+1. Home Page খুলুন।
+2. Patient Registration করুন।
+3. Email Activation সম্পন্ন করুন।
+4. Patient Login করুন।
+5. Token তৈরি হয়েছে কি না পরীক্ষা করুন।
+6. Department ও Doctor List দেখুন।
+7. Doctor Search ও Filter পরীক্ষা করুন।
+8. Patient দিয়ে Appointment তৈরি করুন।
+9. Admin Dashboard থেকে Appointment Approve করুন।
+10. Patient-এর Email-এ Notification এসেছে কি না পরীক্ষা করুন।
+১৪. Deployment Error হলে সমাধান
+Error	সম্ভাব্য কারণ	করণীয়
+ModuleNotFoundError	Package নেই	Requirements আপডেট
+DisallowedHost	ALLOWED_HOSTS ভুল	Render Domain যোগ
+SECRET_KEY Error	Environment Variable নেই	SECRET_KEY সেট
+OperationalError	Database Connection সমস্যা	DATABASE_URL যাচাই
+relation does not exist	Migration হয়নি	python manage.py migrate
+Static CSS Load হচ্ছে না	WhiteNoise Configuration সমস্যা	Middleware ও collectstatic যাচাই
+Email পাঠানো যাচ্ছে না	SMTP Credentials ভুল	SMTP Settings পরীক্ষা
+500 Internal Server Error	Application Error	Render Logs পরীক্ষা
+Render-এর Deployment Troubleshooting Guide-এ Environment Variables ও Build Error যাচাইয়ের নির্দেশনা রয়েছে। 
+Render Docs
+
+১৫. Assignment Submission-এর জন্য Final Checklist
+Deployment Submission Checklist
+015
+
+[ ] GitHub Repository Public করা হয়েছে (প্রয়োজন হলে)
+[ ] Live Website Open হচ্ছে
+[ ] Admin Dashboard Login হচ্ছে
+[ ] PostgreSQL Database Connected
+[ ] Department API কাজ করছে
+[ ] Doctor API কাজ করছে
+[ ] Doctor Search ও Filter কাজ করছে
+[ ] Patient Registration ও Activation কাজ করছে
+[ ] Token Authentication কাজ করছে
+[ ] Appointment Create হচ্ছে
+[ ] Admin Appointment ApproveReject করতে পারছে
+[ ] Email Notification পরীক্ষা করা হয়েছে
+[ ] Automated Tests সফল হয়েছে
+[ ] Class Diagram ও README Repository-তে আছে
+[ ] Live URL ও GitHub URL সংরক্ষণ করা হয়েছে
+
+১৬. আপনার কাছ থেকে এখন যা প্রয়োজন
+আমি আপনার হয়ে Render Account-এ প্রবেশ করে Deploy সম্পন্ন করেছি—এমন দাবি করছি না। আপনাকে Dashboard-এ উপরের কাজগুলো করতে হবে।
+
+প্রথমে GitHub Repository URL এবং Render-এর Deployment Logs-এর ফলাফল এখানে দিন। Build Error হলে সেটি দেখে আপনার settings.py, build.sh বা অন্য প্রয়োজনীয় ফাইলের নির্দিষ্ট সংশোধন করে দেব।
+
+প্রয়োজনীয় অফিসিয়াল নির্দেশিকা
+- Render — Deploy a Django App
+- Render — PostgreSQL Databases
+- Render — Troubleshooting Deployments
+এতদূর পর্যন্ত আপনার Green Life Clinic REST API Project-এর Development, Testing, Documentation এবং Deployment Preparation সম্পন্ন হয়েছে।
