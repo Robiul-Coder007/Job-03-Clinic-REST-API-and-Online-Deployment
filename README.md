@@ -4,54 +4,87 @@ A Django REST Framework-based Clinic Management API for managing departments, do
 
 ## Project Information
 
-- **Project Name:** Job_3_Robiul_1
-- **Django App:** clinic
-- **Framework:** Django
-- **API Framework:** Django REST Framework
-- **Authentication:** Custom Token Authentication
-- **Database:** SQLite (development)
+* **Project Name:** Job_3_Robiul_1
+
+* **Django App:** clinic
+
+* **Framework:** Django
+
+* **API Framework:** Django REST Framework
+
+* **Authentication:** Custom Token Authentication
+
+* **Database:** SQLite (development)
 
 ## Features
 
 ### Department Management
-- View all departments.
-- View department details.
+
+* View all departments.
+
+* View department details.
+
+* Create a new department (Admin only).
 
 ### Doctor Management
-- View all doctors.
-- Search doctors by name or department.
-- Filter doctors by specialization.
-- Filter doctors by availability.
-- Pagination with 5 records per page by default.
-- Authenticated users can create and update doctors.
-- Only Admin users can delete doctors.
+
+* View all doctors.
+
+* Search doctors by name or department.
+
+* Filter doctors by specialization.
+
+* Filter doctors by availability.
+
+* Pagination with 5 records per page by default.
+
+* Authenticated users can create and update doctors.
+
+* Only Admin users can delete doctors.
 
 ### Patient Management
-- Patient registration.
-- Email account activation.
-- Patient login using username or email.
-- Token-based authentication.
-- Patient profile viewing and updating.
-- Patient logout.
+
+* Patient registration.
+
+* Email account activation.
+
+* Patient login using username or email.
+
+* Token-based authentication.
+
+* Patient profile viewing and updating.
+
+* Patient logout.
 
 ### Appointment Management
-- Authenticated patients can request appointments.
-- Patients can view their own appointments.
-- Duplicate appointment prevention.
-- Unavailable doctors cannot be booked.
-- Admin can approve or reject appointment requests.
-- Email notification when appointment status changes.
+
+* Authenticated patients can request appointments.
+
+* Patients can view their own appointments.
+
+* Duplicate appointment prevention.
+
+* Unavailable doctors cannot be booked.
+
+* Admin can approve or reject appointment requests.
+
+* Email notification when appointment status changes.
 
 ### API Testing
-- Automated API tests using Django REST Framework APITestCase.
-- Department API tests.
-- Doctor API tests.
-- Authentication API tests.
-- Appointment API tests.
+
+* Automated API tests using Django REST Framework APITestCase.
+
+* Department API tests.
+
+* Doctor API tests.
+
+* Authentication API tests.
+
+* Appointment API tests.
 
 ## Project Structure
 
-```text
+```
 Job_3_Robiul_1/
 │
 ├── clinic/
@@ -81,37 +114,42 @@ Job_3_Robiul_1/
 ├── requirements-deploy.txt
 ├── README.md
 └── class_diagram.mmd
+
 ```
 
 ## Installation
 
 ### 1. Clone the repository
 
-```bash
-git clone https://github.com/Robiul-Coder007/Job-03-Clinic-REST-API-and-Online-Deployment.git
-cd Job-03-Clinic-REST-API-and-Online-Deployment
+```
+git clone https://github.com/Robiul-Coder007/Job-03-Clinic-REST-API-and-Online-Deployment.git green-life-clinic-api
+cd green-life-clinic-api
+
 ```
 
 ### 2. Create a virtual environment
 
 Windows:
 
-```bash
+```
 python -m venv env
 .\env\Scripts\activate
+
 ```
 
 Linux / macOS:
 
-```bash
+```
 python -m venv env
 source env/bin/activate
+
 ```
 
 ### 3. Install dependencies
 
-```bash
+```
 pip install -r requirements.txt
+
 ```
 
 ### 4. Configure environment variables
@@ -120,68 +158,76 @@ Create a `.env` file or configure the variables in your hosting provider.
 
 Example:
 
-```text
+```
 SECRET_KEY=your-secret-key
 DEBUG=True
 ALLOWED_HOSTS=127.0.0.1,localhost
+
 ```
 
 Do not upload real secrets or credentials to GitHub.
 
 ### 5. Run migrations
 
-```bash
+```
 python manage.py makemigrations
 python manage.py migrate
+
 ```
 
 ### 6. Create a superuser
 
-```bash
+```
 python manage.py createsuperuser
+
 ```
 
 ### 7. Load Sample Data
 
 To load sample departments and doctors:
 
-```bash
+```
 python manage.py loaddata sample.json
+
 ```
 
 ### 8. Run the development server
 
-```bash
+```
 python manage.py runserver
+
 ```
 
 Open:
 
-- Home / API Tester: `http://127.0.0.1:8000/`
-- Admin: `http://127.0.0.1:8000/admin/`
-- API: `http://127.0.0.1:8000/api/`
+* Home / API Tester: `http://127.0.0.1:8000/`
+
+* Admin: `http://127.0.0.1:8000/admin/`
+
+* API: `http://127.0.0.1:8000/api/`
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/departments/` | Department list |
-| GET | `/api/departments/1/` | Department details |
-| GET | `/api/doctors/` | Doctor list |
-| POST | `/api/doctors/` | Create doctor |
-| GET | `/api/doctors/1/` | Doctor details |
-| PUT/PATCH | `/api/doctors/1/` | Update doctor |
-| DELETE | `/api/doctors/1/` | Delete doctor (Admin only) |
-| POST | `/api/auth/register/` | Patient registration |
-| GET | `/api/auth/activate/` | Activate patient account |
-| POST | `/api/auth/login/` | Patient login |
-| POST | `/api/auth/logout/` | Patient logout |
-| GET | `/api/auth/profile/` | View patient profile |
-| PUT/PATCH | `/api/auth/profile/` | Update patient profile |
-| GET | `/api/appointments/` | Appointment list |
-| POST | `/api/appointments/` | Create appointment |
-| GET | `/api/appointments/1/` | Appointment details |
-| PATCH | `/api/appointments/1/status/` | Update appointment status |
+| Method | Endpoint | Description | 
+| ----- | ----- | ----- | 
+| GET | `/api/departments/` | Department list | 
+| POST | `/api/departments/` | Create department (Admin only) | 
+| GET | `/api/departments/1/` | Department details | 
+| GET | `/api/doctors/` | Doctor list | 
+| POST | `/api/doctors/` | Create doctor | 
+| GET | `/api/doctors/1/` | Doctor details | 
+| PUT/PATCH | `/api/doctors/1/` | Update doctor | 
+| DELETE | `/api/doctors/1/` | Delete doctor (Admin only) | 
+| POST | `/api/auth/register/` | Patient registration | 
+| GET | `/api/auth/activate/` | Activate patient account | 
+| POST | `/api/auth/login/` | Patient login | 
+| POST | `/api/auth/logout/` | Patient logout | 
+| GET | `/api/auth/profile/` | View patient profile | 
+| PUT/PATCH | `/api/auth/profile/` | Update patient profile | 
+| GET | `/api/appointments/` | Appointment list | 
+| POST | `/api/appointments/` | Create appointment | 
+| GET | `/api/appointments/1/` | Appointment details | 
+| PATCH | `/api/appointments/1/status/` | Update appointment status | 
 
 Replace `1` with the actual database ID.
 
@@ -189,32 +235,37 @@ Replace `1` with the actual database ID.
 
 Search doctor by name:
 
-```text
+```
 /api/doctors/?search=Rafiq
+
 ```
 
 Search by department:
 
-```text
+```
 /api/doctors/?search=Medicine
+
 ```
 
 Filter by specialization:
 
-```text
+```
 /api/doctors/?specialization=Medicine
+
 ```
 
 Filter available doctors:
 
-```text
+```
 /api/doctors/?is_available=true
+
 ```
 
 Pagination:
 
-```text
+```
 /api/doctors/?page=1&page_size=5
+
 ```
 
 ## Authentication
@@ -223,8 +274,9 @@ This project uses a custom token authentication header.
 
 Include the following header in protected API requests:
 
-```text
+```
 token: Token YOUR_TOKEN_KEY
+
 ```
 
 Login first to receive a token.
@@ -233,30 +285,35 @@ Login first to receive a token.
 
 Run all clinic tests:
 
-```bash
+```
 python manage.py test clinic
+
 ```
 
 Run specific test classes:
 
-```bash
+```
 python manage.py test clinic.tests.DoctorAPITests
+
 ```
 
-```bash
+```
 python manage.py test clinic.tests.AuthenticationAPITests
+
 ```
 
-```bash
+```
 python manage.py test clinic.tests.AppointmentAPITests
+
 ```
 
 ## Admin Dashboard
 
 Visit:
 
-```text
+```
 /admin/
+
 ```
 
 Log in using the superuser account to manage departments, doctors, patients, and appointment requests.
@@ -265,13 +322,19 @@ Log in using the superuser account to manage departments, doctors, patients, and
 
 Production deployment requires:
 
-- `DEBUG=False`
-- A secure environment-based `SECRET_KEY`
-- Correct `ALLOWED_HOSTS`
-- Production email configuration
-- Static file configuration
-- A production database where appropriate
-- HTTPS
+* `DEBUG=False`
+
+* A secure environment-based `SECRET_KEY`
+
+* Correct `ALLOWED_HOSTS`
+
+* Production email configuration
+
+* Static file configuration
+
+* A production database where appropriate
+
+* HTTPS
 
 See the hosting provider's deployment instructions and configure the environment variables there.
 
