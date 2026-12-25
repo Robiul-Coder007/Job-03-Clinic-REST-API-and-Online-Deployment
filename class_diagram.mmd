@@ -1,0 +1,44 @@
+
+classDiagram
+
+    class User {
+        +id
+        +username
+        +email
+        +password
+        +is_active
+        +is_staff
+    }
+
+    class Department {
+        +id
+        +name
+        +floor
+    }
+
+    class Doctor {
+        +id
+        +name
+        +specialization
+        +joining_date
+        +consultation_fee
+        +is_available
+    }
+
+    class PatientProfile {
+        +id
+        +phone
+        +address
+    }
+
+    class AppointmentRequest {
+        +id
+        +appointment_date
+        +problem
+        +status
+    }
+
+    User "1" --> "0..1" PatientProfile : has
+    Department "1" --> "0..*" Doctor : contains
+    User "1" --> "0..*" AppointmentRequest : requests
+    Doctor "1" --> "0..*" AppointmentRequest : receives

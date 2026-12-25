@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Green Life Clinic | API Tester</title>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f2f5f4; color: #18332d; font: 15px/1.6 system-ui, sans-serif; }
+        header { background: #125e4c; color: #fff; padding: 25px 5%; }
+        header h1 { margin: 0; font-size: 27px; }
+        header p { margin: 5px 0 0; color: #d7eee6; }
+        main { max-width: 1150px; margin: 25px auto; padding: 0 16px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 15px; }
+        section { background: #fff; border: 1px solid #d6e1dc; border-radius: 10px; padding: 18px; margin-bottom: 15px; }
+        h2 { font-size: 18px; margin: 0 0 12px; color: #145b48; }
+        h3 { font-size: 15px; margin: 15px 0 5px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
+        input, select, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #aebfb7; border-radius: 6px; font: inherit; background: #fff; color: #18332d; }
+        input:focus, select:focus, textarea:focus { outline: 2px solid #8bc9b4; border-color: #13745b; }
+        button { border: 0; border-radius: 6px; background: #13745b; color: #fff; padding: 10px 15px; font: 600 14px system-ui; cursor: pointer; margin-top: 12px; }
+        button:hover { background: #0d5945; }
+        button.alt { background: #e3eee9; color: #145b48; }
+        button.danger { background: #b93838; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        small { color: #53675f; display: block; margin-top: 8px; }
+        a { color: #14634f; }
+        .line { display: flex; gap: 12px; align-items: end; }
+        .line > * { flex: 1; min-width: 0; }
+        .line .wide { flex: 3; }
+        .token-box { display: flex; gap: 10px; align-items: end; }
+        .token-box > div { flex: 1; min-width: 0; }
+        textarea { font: 13px/1.5 monospace; min-height: 140px; resize: vertical; }
+        pre { background: #142b26; color: #e3f6ed; padding: 16px; border-radius: 7px; overflow: auto; min-height: 120px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+        #status { font-weight: bold; padding: 8px 0; }
+        .status-success { color: #13804e; }
+        .status-error { color: #c0392b; }
+        .status-neutral { color: #53675f; }
+        .note { background: #edf6f2; border-left: 4px solid #13745b; padding: 10px 12px; margin-top: 12px; border-radius: 4px; font-size: 13px; }
+        .warning { background: #fff5e6; border-left: 4px solid #d99526; padding: 10px 12px; margin-top: 12px; border-radius: 4px; font-size: 13px; }
+        .section-number { color: #13745b; font-weight: 700; }
+        .inline-checkbox { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+        .inline-checkbox input { width: auto; margin: 0; }
+        footer { padding: 15px 0 25px; color: #53675f; font-size: 12px; text-align: center; }
+        @media (max-width: 600px) {
+            .line, .token-box { flex-direction: column; align-items: stretch; }
+            header h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Green Life Clinic</h1>
+    <p>Job 03 • REST API Testing Dashboard</p>
+</header>
+
+<main>
+    <section>
+        <h2>Server Configuration</h2>
+        <label for="base">Server Base URL</label>
+        <input id="base" type="url" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000">
+        <small>Run this page from Django at <a href="/">Home</a>. | <a href="/admin/">Django Admin</a></small>
+        <div class="note">Recommended: Open this dashboard from Django itself to avoid CORS problems during development.</div>
+    </section>
+
+    <div class="grid">
+        <section>
+            <h2><span class="section-number">01</span> Patient Registration</h2>
+            <form id="reg">
+                <label>Username</label>
+                <input name="username" required maxlength="150" placeholder="Enter username">
+                <label>Email</label>
+                <input name="email" type="email" required placeholder="patient@example.com">
+                <label>Password</label>
+                <input name="password" type="password" required minlength="8" placeholder="Minimum 8 characters">
+                <label>Confirm Password</label>
+                <input name="confirm_password" type="password" required minlength="8" placeholder="Confirm password">
+                <label>Phone</label>
+                <input name="phone" required maxlength="16" placeholder="01712345678">
+                <label>Address</label>
+                <textarea name="address" required placeholder="Enter your address"></textarea>
+                <button type="submit">Register Patient</button>
+            </form>
+            <small>POST /api/auth/register/</small>
+        </section>
+
+        <section>
+            <h2><span class="section-number">02</span> Account Activation</h2>
+            <form id="act">
+                <label>Activation Token</label>
+                <textarea name="token" required placeholder="Paste activation token here"></textarea>
+                <button type="submit">Activate Account</button>
+            </form>
+            <small>GET /api/auth/activate/?token=...</small>
+            <div class="note">Use the activation token received by email after registration here.</div>
+            <div class="warning">Activation tokens and login tokens are different. An activation token cannot be used for API authentication.</div>
+        </section>
+
+        <section>
+            <h2><span class="section-number">03</span> Patient Login</h2>
+            <form id="log">
+                <label>Username or Email</label>
+                <input name="username" required placeholder="Username or email">
+                <label>Password</label>
+                <input name="password" type="password" required placeholder="Enter password">
+                <button type="submit">Login</button>
+            </form>
+            <small>POST /api/auth/login/</small>
+            <div class="note">Once login succeeds, the API token will be filled into the Authentication section automatically.</div>
+        </section>
+    </div>
+
+    <section>
+        <h2><span class="section-number">04</span> Authentication Header</h2>
+        <div class="token-box">
+            <div>
+                <label for="key">API Login Token</label>
+                <input id="key" type="password" placeholder="Paste login token" autocomplete="off">
+            </div>
+            <button class="alt" type="button" id="toggleToken">Show</button>
+            <button class="alt" type="button" id="clear">Clear Token</button>
+        </div>
+        <small>Custom Header: <code>token: Token &lt;key&gt;</code></small>
+        <div class="note">The token is stored only in this page's memory. You may need to log in again after reloading the page.</div>
+    </section>
+
+    <section>
+        <h2><span class="section-number">05</span> API Request Builder</h2>
+        <label for="preset">Select Example Request</label>
+        <select id="preset"></select>
+
+        <div class="line">
+            <div>
+                <label for="method">HTTP Method</label>
+                <select id="method">
+                    <option>GET</option>
+                    <option>POST</option>
+                    <option>PATCH</option>
+                    <option>PUT</option>
+                    <option>DELETE</option>
+                </select>
+            </div>
+            <div class="wide">
+                <label for="path">API Endpoint</label>
+                <input id="path" value="/api/doctors/" placeholder="/api/doctors/">
+            </div>
+        </div>
+
+        <label for="body">JSON Request Body</label>
+        <textarea id="body" spellcheck="false" placeholder='{"name": "Example"}'></textarea>
+
+        <label class="inline-checkbox">
+            <input id="auth" type="checkbox" checked>
+            Include Custom Token Header
+        </label>
+
+        <button id="send" type="button">Send API Request</button>
+        <button class="alt" id="clearBody" type="button">Clear Request Body</button>
+
+        <div class="warning">A DELETE request can permanently remove a database record. Verify the ID before testing.</div>
+    </section>
+
+    <section>
+        <h2><span class="section-number">06</span> API Response</h2>
+        <div id="status" class="status-neutral">Ready</div>
+        <pre id="output">Send a request to see the response.</pre>
+    </section>
+
+    <section>
+        <h2><span class="section-number">07</span> Testing Guide</h2>
+        <h3>Authentication</h3>
+        <ul>
+            <li>Patient Registration</li>
+            <li>Email Activation</li>
+            <li>Patient Login</li>
+            <li>Patient Profile</li>
+            <li>Patient Logout</li>
+        </ul>
+        <h3>Department</h3>
+        <ul>
+            <li>Department List</li>
+            <li>Department Details</li>
+        </ul>
+        <h3>Doctor</h3>
+        <ul>
+            <li>Doctor List</li>
+            <li>Doctor Search</li>
+            <li>Specialization Filter</li>
+            <li>Availability Filter</li>
+            <li>Pagination</li>
+            <li>Create, Update and Delete</li>
+        </ul>
+        <h3>Appointment</h3>
+        <ul>
+            <li>Appointment List</li>
+            <li>Appointment Create</li>
+            <li>Appointment Details</li>
+            <li>Appointment Approve</li>
+            <li>Appointment Reject</li>
+        </ul>
+    </section>
+
+    <footer>
+        Green Life Clinic REST API • Job 03<br>
+        Development API Tester. Use HTTPS and secure SMTP configuration in production.
+    </footer>
+</main>
+
+<script>
+    const $ = (id) => document.getElementById(id);
+
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+        $('base').value = location.origin;
+    }
+
+    const presets = [
+        ['Patient Registration', 'POST', '/api/auth/register/', { username: 'patient01', email: 'patient01@example.com', password: 'PatientPass123', confirm_password: 'PatientPass123', phone: '01712345678', address: 'Dhaka, Bangladesh' }, false],
+        ['Patient Login', 'POST', '/api/auth/login/', { username: 'patient01', password: 'PatientPass123' }, false],
+        ['Patient Profile', 'GET', '/api/auth/profile/', null, true],
+        ['Patient Profile Update', 'PATCH', '/api/auth/profile/', { phone: '01812345678', address: 'Mirpur, Dhaka' }, true],
+        ['Patient Logout', 'POST', '/api/auth/logout/', null, true],
+        ['Department List', 'GET', '/api/departments/', null, false],
+        ['Department Details', 'GET', '/api/departments/1/', null, false],
+        ['Doctor List', 'GET', '/api/doctors/', null, false],
+        ['Doctor Details', 'GET', '/api/doctors/1/', null, false],
+        ['Search Doctor by Name', 'GET', '/api/doctors/?search=Rafiq', null, false],
+        ['Search Doctor by Department', 'GET', '/api/doctors/?search=Medicine', null, false],
+        ['Filter Specialization', 'GET', '/api/doctors/?specialization=Medicine', null, false],
+        ['Filter Available Doctors', 'GET', '/api/doctors/?is_available=true', null, false],
+        ['Filter Unavailable Doctors', 'GET', '/api/doctors/?is_available=false', null, false],
+        ['Doctor Pagination', 'GET', '/api/doctors/?page=1&page_size=2', null, false],
+        ['Create Doctor', 'POST', '/api/doctors/', { name: 'Dr. Mahmud Hasan', department: 1, specialization: 'Medicine', joining_date: '2022-01-15', consultation_fee: '1000.00', is_available: true }, true],
+        ['Update Doctor - Change ID', 'PATCH', '/api/doctors/1/', { consultation_fee: '1200.00', is_available: false }, true],
+        ['Delete Doctor - Change ID', 'DELETE', '/api/doctors/1/', null, true],
+        ['Appointment List', 'GET', '/api/appointments/', null, true],
+        ['Create Appointment', 'POST', '/api/appointments/', { doctor: 1, appointment_date: '2027-01-10', problem: 'General checkup' }, true],
+        ['Appointment Details - Change ID', 'GET', '/api/appointments/1/', null, true],
+        ['Approve Appointment - Admin', 'PATCH', '/api/appointments/1/status/', { status: 'Approved' }, true],
+        ['Reject Appointment - Admin', 'PATCH', '/api/appointments/1/status/', { status: 'Rejected' }, true],
+    ];
+
+    presets.forEach((preset, index) => {
+        const option = document.createElement('option');
+        option.value = index;
+        option.textContent = preset[0];
+        $('preset').appendChild(option);
+    });
+
+    function loadPreset() {
+        const [, method, path, body, auth] = presets[Number($('preset').value)];
+        $('method').value = method;
+        $('path').value = path;
+        $('body').value = body ? JSON.stringify(body, null, 4) : '';
+        $('auth').checked = auth;
+    }
+
+    $('preset').addEventListener('change', loadPreset);
+    loadPreset();
+
+    function showResponse(status, data, type = 'neutral') {
+        $('status').textContent = status;
+        $('status').className = type === 'success' ? 'status-success' : type === 'error' ? 'status-error' : 'status-neutral';
+        $('output').textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 4);
+    }
+
+    async function sendRequest(method, path, body = undefined, useAuth = false) {
+        const start = performance.now();
+        try {
+            if (!path.startsWith('/api/')) throw new Error('Endpoint must start with /api/.');
+            const base = new URL($('base').value.trim());
+            const url = new URL(path, base.origin);
+            if (url.origin !== base.origin || !url.pathname.startsWith('/api/')) throw new Error('Invalid API URL.');
+
+            const headers = { 'Accept': 'application/json' };
+            if (useAuth && $('key').value.trim()) {
+                const token = $('key').value.trim().replace(/^Token\s+/i, '');
+                headers['token'] = 'Token ' + token;
+            }
+
+            const options = { method, headers, credentials: 'same-origin', redirect: 'error' };
+            if (body !== undefined && body !== null) {
+                headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(body);
+            }
+
+            const response = await fetch(url, options);
+            const raw = await response.text();
+            let data;
+            try { data = raw ? JSON.parse(raw) : '(No content)'; } catch { data = raw || '(No content)'; }
+
+            const elapsed = Math.round(performance.now() - start);
+            showResponse(`${response.status} ${response.statusText} • ${elapsed} ms`, data, response.ok ? 'success' : 'error');
+            return { ok: response.ok, status: response.status, data };
+        } catch (error) {
+            showResponse('Request Failed', error.message, 'error');
+            return { ok: false, error: error.message };
+        }
+    }
+
+    $('reg').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = event.submitter;
+        button.disabled = true;
+        try {
+            const payload = Object.fromEntries(new FormData(form));
+            const result = await sendRequest('POST', '/api/auth/register/', payload, false);
+            if (result.ok) {
+                $('log').elements.username.value = payload.username;
+                if (result.data.activation_token) $('act').elements.token.value = result.data.activation_token;
+                form.reset();
+            }
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    $('act').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = event.submitter;
+        button.disabled = true;
+        try {
+            const token = $('act').elements.token.value.trim();
+            const result = await sendRequest('GET', '/api/auth/activate/?token=' + encodeURIComponent(token), undefined, false);
+            if (result.ok) $('act').reset();
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    $('log').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = event.submitter;
+        button.disabled = true;
+        try {
+            const payload = Object.fromEntries(new FormData(form));
+            const result = await sendRequest('POST', '/api/auth/login/', payload, false);
+            if (result.ok && result.data.token) {
+                $('key').value = result.data.token;
+                form.elements.password.value = '';
+            }
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    $('clear').addEventListener('click', () => {
+        $('key').value = '';
+        showResponse('Token Cleared', 'Authentication token has been cleared.');
+    });
+
+    $('toggleToken').addEventListener('click', () => {
+        const field = $('key');
+        const isHidden = field.type === 'password';
+        field.type = isHidden ? 'text' : 'password';
+        $('toggleToken').textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    $('send').addEventListener('click', async () => {
+        const method = $('method').value;
+        const path = $('path').value.trim();
+        let body;
+
+        if (['POST', 'PUT', 'PATCH'].includes(method)) {
+            try { body = JSON.parse($('body').value || '{}'); }
+            catch (error) { showResponse('Invalid JSON', error.message, 'error'); return; }
+        }
+
+        if (method === 'DELETE' && !confirm('Are you sure you want to delete this record?')) return;
+
+        const button = $('send');
+        button.disabled = true;
+        try { await sendRequest(method, path, body, $('auth').checked); }
+        finally { button.disabled = false; }
+    });
+
+    $('clearBody').addEventListener('click', () => { $('body').value = ''; });
+
+    const queryParams = new URLSearchParams(window.location.search);
+    if (queryParams.has('token')) {
+        $('act').elements.token.value = queryParams.get('token');
+        history.replaceState(null, '', window.location.pathname);
+    }
+</script>
+
+</body>
+</html>

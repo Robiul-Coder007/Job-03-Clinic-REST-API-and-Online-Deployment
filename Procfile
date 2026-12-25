@@ -1,0 +1,1 @@
+web: gunicorn Job_3_Robiul_1.wsgi:application
