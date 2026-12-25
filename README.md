@@ -88,7 +88,7 @@ Job_3_Robiul_1/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Robiul-Coder007/Job-03-Clinic-REST-API-and-Online-Deployment.git green-life-clinic-api
+git clone https://github.com/Robiul-Coder007/Job-03-Clinic-REST-API-and-Online-Deployment.git
 cd Job-03-Clinic-REST-API-and-Online-Deployment
 ```
 
