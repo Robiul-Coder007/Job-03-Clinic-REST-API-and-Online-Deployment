@@ -54,7 +54,7 @@
 
 <header>
     <h1>Green Life Clinic</h1>
-    <p>Job 03 • REST API Testing Dashboard</p>
+    <p>Custom Build REST API Testing Dashboard</p>
 </header>
 
 <main>
@@ -183,6 +183,7 @@
         <ul>
             <li>Department List</li>
             <li>Department Details</li>
+            <li>Create Department (Admin)</li>
         </ul>
         <h3>Doctor</h3>
         <ul>
@@ -224,6 +225,7 @@
         ['Patient Logout', 'POST', '/api/auth/logout/', null, true],
         ['Department List', 'GET', '/api/departments/', null, false],
         ['Department Details', 'GET', '/api/departments/1/', null, false],
+        ['Create Department - Admin', 'POST', '/api/departments/', { name: 'Cardiology Department', floor: 4 }, true],
         ['Doctor List', 'GET', '/api/doctors/', null, false],
         ['Doctor Details', 'GET', '/api/doctors/1/', null, false],
         ['Search Doctor by Name', 'GET', '/api/doctors/?search=Rafiq', null, false],

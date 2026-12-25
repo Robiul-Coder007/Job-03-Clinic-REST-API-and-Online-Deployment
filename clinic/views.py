@@ -133,6 +133,11 @@ class DepartmentDetailView(generics.RetrieveAPIView):
     serializer_class = DepartmentSerializer
     permission_classes = [AllowAny]
 
+class DepartmentCreateView(generics.CreateAPIView):
+    queryset = Department.objects.all()
+    serializer_class = DepartmentSerializer
+    permission_classes = [IsAdminUser]
+
 class DoctorPagination(PageNumberPagination):
     page_size = 5
     page_size_query_param = 'page_size'
